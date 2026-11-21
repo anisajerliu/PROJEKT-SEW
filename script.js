@@ -23,16 +23,16 @@ const CATEGORIES = [
 ];
 
 const SERVICES = [
-    { id: 1, category: "Elektricistë", title: "Instalime dhe riparime elektrike", provider: "Arben Krasniqi", location: "Gjilan", price: 25, rating: 4.9, img: "https://images.unsplash.com/photo-1621905252507-b35492cc74b4?w=600" },
-    { id: 2, category: "Pastrim i shtëpive", title: "Pastrim profesional i ambienteve", provider: "Vjollca Berisha", location: "Prishtinë", price: 30, rating: 4.8, img: "https://images.unsplash.com/photo-1581578731548-c64695cc6952?w=600" },
-    { id: 3, category: "Hidraulikë", title: "Instalime dhe riparime hidraulike", provider: "Ilir Gashi", location: "Ferizaj", price: 20, rating: 4.7, img: "https://images.unsplash.com/photo-1607472586893-edb57bdc0e39?w=600" },
-    { id: 4, category: "Dentistë", title: "Kontroll dhe pastrim dentar", provider: "Dr. Elira Hoxha", location: "Prishtinë", price: 20, rating: 4.9, img: "https://images.unsplash.com/photo-1606811971618-4486d14f3f99?w=600" },
-    { id: 5, category: "Sallone bukurie", title: "Stilim dhe kujdes për flokët", provider: "Arta Beauty Studio", location: "Gjilan", price: 15, rating: 4.8, img: "https://images.unsplash.com/photo-1560066984-138dadb4c035?w=600" },
-    { id: 6, category: "Mjeshtër shtëpiak", title: "Montim mobiliesh dhe rafte", provider: "Besnik Aliu", location: "Ferizaj", price: 18, rating: 4.7, img: "https://images.unsplash.com/photo-1581141849291-1125c7b692b5?w=600" },
-    { id: 7, category: "Mekanikë", title: "Diagnostikim i automjetit", provider: "Auto Servis Luan", location: "Prizren", price: 25, rating: 4.8, img: "https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?w=600" },
-    { id: 8, category: "Riparim i kompjuterëve", title: "Diagnostikim dhe riparim laptopi", provider: "Driton Tech", location: "Prishtinë", price: 15, rating: 4.9, img: "https://images.unsplash.com/photo-1587202372775-e229f172b9d7?w=600" },
-    { id: 9, category: "Shërbime të ndërtimit", title: "Renovim dhe punime të brendshme", provider: "Ekipi Dauti", location: "Gjilan", price: 50, rating: 4.8, img: "https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=600" },
-    { id: 10, category: "Kopshtarë", title: "Mirëmbajtje dhe rregullim kopshti", provider: "Liridon Kelmendi", location: "Pejë", price: 20, rating: 4.7, img: "https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=600" }
+    { id: 1, category: "Elektricistë", title: "Instalime dhe riparime elektrike", provider: "A.A", location: "Gjilan", price: 25, rating: 4.9, img: "https://images.unsplash.com/photo-1621905252507-b35492cc74b4?w=600" },
+    { id: 2, category: "Pastrim i shtëpive", title: "Pastrim profesional i ambienteve", provider: "A.B", location: "Prishtinë", price: 30, rating: 4.8, img: "https://images.unsplash.com/photo-1581578731548-c64695cc6952?w=600" },
+    { id: 3, category: "Hidraulikë", title: "Instalime dhe riparime hidraulike", provider: "A.C", location: "Ferizaj", price: 20, rating: 4.7, img: "https://images.unsplash.com/photo-1607472586893-edb57bdc0e39?w=600" },
+    { id: 4, category: "Dentistë", title: "Kontroll dhe pastrim dentar", provider: "A.D", location: "Prishtinë", price: 20, rating: 4.9, img: "https://images.unsplash.com/photo-1606811971618-4486d14f3f99?w=600" },
+    { id: 5, category: "Sallone bukurie", title: "Stilim dhe kujdes për flokët", provider: "A.E", location: "Gjilan", price: 15, rating: 4.8, img: "https://images.unsplash.com/photo-1560066984-138dadb4c035?w=600" },
+    { id: 6, category: "Mjeshtër shtëpiak", title: "Montim mobiliesh dhe rafte", provider: "A.F", location: "Ferizaj", price: 18, rating: 4.7, img: "https://images.unsplash.com/photo-1581141849291-1125c7b692b5?w=600" },
+    { id: 7, category: "Mekanikë", title: "Diagnostikim i automjetit", provider: "A.G", location: "Prizren", price: 25, rating: 4.8, img: "https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?w=600" },
+    { id: 8, category: "Riparim i kompjuterëve", title: "Diagnostikim dhe riparim laptopi", provider: "A.H", location: "Prishtinë", price: 15, rating: 4.9, img: "https://images.unsplash.com/photo-1587202372775-e229f172b9d7?w=600" },
+    { id: 9, category: "Shërbime të ndërtimit", title: "Renovim dhe punime të brendshme", provider: "A.I", location: "Gjilan", price: 50, rating: 4.8, img: "https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=600" },
+    { id: 10, category: "Kopshtarë", title: "Mirëmbajtje dhe rregullim kopshti", provider: "A.J", location: "Pejë", price: 20, rating: 4.7, img: "https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=600" }
 ];
 
 // Shkurtesa për përzgjedhjen e elementeve HTML.
@@ -55,6 +55,11 @@ const resultsCount = $("#resultsCount");
 const sortSelect = $("#sortSelect");
 const emptyState = $("#emptyState");
 const loadMoreBtn = $("#loadMoreBtn");
+const wishlistToggle = $("#wishlistToggle");
+const wishlistPanel = $("#wishlistPanel");
+const wishlistBackdrop = $("#wishlistBackdrop");
+const wishlistItems = $("#wishlistItems");
+const wishlistCount = $("#wishlistCount");
 
 function esc(value) {
     return String(value).replace(/[&<>"']/g, char => ({
@@ -143,6 +148,48 @@ const state = {
 const savedFavorites = store.get("favorites", []);
 let favorites = new Set(Array.isArray(savedFavorites) ? savedFavorites.map(Number) : []);
 
+function renderWishlist() {
+    const items = SERVICES.filter(item => favorites.has(item.id));
+    if (wishlistCount) wishlistCount.textContent = String(items.length);
+    if (wishlistItems) {
+        wishlistItems.innerHTML = items.length ? items.map(item => `
+            <article class="wishlist-item" data-id="${item.id}">
+                <img src="${esc(item.img)}" alt="" loading="lazy">
+                <div class="wishlist-item-info"><span>${esc(item.category)}</span><h3>${esc(item.title)}</h3><p>${esc(item.location)} · ${item.price}€</p></div>
+                <button type="button" class="wishlist-remove" aria-label="Remove ${esc(item.title)} from wishlist"><i class="fa-solid fa-trash-can"></i></button>
+            </article>
+        `).join("") : '<div class="wishlist-empty"><i class="fa-regular fa-heart"></i><p>Ende nuk ka të preferuara.</p></div>';
+    }
+}
+
+function setWishlistOpen(open) {
+    if (!wishlistPanel || !wishlistToggle || !wishlistBackdrop) return;
+    wishlistPanel.classList.toggle("open", open);
+    wishlistPanel.setAttribute("aria-hidden", String(!open));
+    wishlistPanel.inert = !open;
+    wishlistBackdrop.hidden = !open;
+    wishlistToggle.setAttribute("aria-expanded", String(open));
+    document.body.classList.toggle("wishlist-open", open);
+    if (open) $("#wishlistClose")?.focus();
+    else wishlistToggle.focus();
+}
+
+wishlistToggle?.addEventListener("click", () => setWishlistOpen(true));
+$("#wishlistClose")?.addEventListener("click", () => setWishlistOpen(false));
+wishlistBackdrop?.addEventListener("click", () => setWishlistOpen(false));
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && wishlistPanel?.classList.contains("open")) setWishlistOpen(false);
+});
+wishlistItems?.addEventListener("click", event => {
+    const removeButton = event.target.closest(".wishlist-remove");
+    if (!removeButton) return;
+    const id = Number(removeButton.closest(".wishlist-item")?.dataset.id);
+    favorites.delete(id);
+    store.set("favorites", [...favorites]);
+    renderWishlist();
+    renderServices();
+});
+
 function getFilteredServices() {
     const query = normalizeText(state.query.trim());
     const location = normalizeText(state.location.trim());
@@ -204,13 +251,8 @@ function serviceCardHTML(item) {
                 <div class="service-bottom">
                     <span><strong>${item.price}€</strong> / nga</span>
                     <span class="rating"><i class="fa-solid fa-star"></i> ${item.rating.toFixed(1)}</span>
-                </div>
-                <button type="button" class="contact-btn" data-contact="${item.id}">
-                    <i class="fa-solid fa-paper-plane"></i> Kontakto
-                </button>
-            </div>
-        </article>
-    `;
+        
+        </article>`;
 }
 
 function renderServices() {
@@ -244,9 +286,7 @@ function renderProviders() {
             <h3>${esc(provider.provider)}</h3>
             <p>${esc(provider.category)} · ${esc(provider.location)}</p>
             <span class="rating"><i class="fa-solid fa-star"></i> ${provider.rating.toFixed(1)}</span>
-            <button type="button" class="contact-btn" data-contact="${provider.id}">
-                <i class="fa-solid fa-paper-plane"></i> Kontakto
-            </button>
+          
         </article>
     `).join("");
     reveal($$(".provider-card", providerGrid));
@@ -370,6 +410,7 @@ if (serviceGrid) {
             favoriteButton.setAttribute("aria-pressed", String(active));
             favoriteButton.setAttribute("aria-label", active ? "Hiq nga të ruajturit" : "Ruaj shërbimin");
             favoriteButton.innerHTML = `<i class="fa-${active ? "solid" : "regular"} fa-heart"></i>`;
+            renderWishlist();
             showToast(active ? "U shtua te të ruajturit" : "U hoq nga të ruajturit");
             return;
         }
@@ -479,7 +520,7 @@ function setupForm(formId, endpointGetter, options = {}) {
             closeModals();
             form.reset();
             if (options.onDemo) options.onDemo();
-            showToast(options.demoMessage || "Demo: formulari nuk është lidhur me backend.");
+            showToast(options.demoMessage || "hala nuk eshte lidh ");
             return;
         }
 
@@ -496,7 +537,7 @@ function setupForm(formId, endpointGetter, options = {}) {
             showToast(options.success || "Veprimi u krye me sukses.");
             if (typeof options.onSuccess === "function") options.onSuccess(data);
         } catch (error) {
-            if (errorBox) errorBox.textContent = "Ndodhi një gabim gjatë dërgimit. Provo përsëri.";
+            if (errorBox) errorBox.textContent = "prvo prseri ";
             console.error(`Gabim në ${formId}:`, error);
         } finally {
             if (submitButton) submitButton.disabled = false;
@@ -511,17 +552,17 @@ function setupForm(formId, endpointGetter, options = {}) {
 
 setupForm("contactForm", () => CONFIG.CONTACT_ENDPOINT, {
     success: "Kërkesa u dërgua me sukses",
-    demoMessage: "Demo: forma ende nuk është e lidhur me backend, prandaj asgjë nuk u dërgua."
+    demoMessage: ""
 });
 
 setupForm("loginForm", () => CONFIG.LOGIN_ENDPOINT, {
-    success: "U kyçët me sukses",
-    demoMessage: "Demo: kyçja do të funksionojë pasi të lidhet me backend."
+    success: "U kyçet me sukses",
+    demoMessage: ""
 });
 
 setupForm("registerForm", () => CONFIG.REGISTER_ENDPOINT, {
     success: "Llogaria u krijua me sukses",
-    demoMessage: "Demo: regjistrimi do të funksionojë pasi të lidhet me backend."
+    demoMessage: ""
 });
 
 // Header, butoni për t'u kthyer lart dhe lidhja aktive në navigim.
@@ -562,4 +603,5 @@ renderCategories();
 renderFilters();
 renderServices();
 renderProviders();
+renderWishlist();
 onScroll();

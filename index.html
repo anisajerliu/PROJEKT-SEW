@@ -56,6 +56,9 @@
             </nav>
 
             <div class="nav-buttons">
+                <button type="button" class="wishlist-toggle" id="wishlistToggle" aria-label="Open wishlist" aria-controls="wishlistPanel" aria-expanded="false">
+                    <i class="fa-regular fa-heart" aria-hidden="true"></i>
+                </button>
                 <button type="button" class="login-btn" data-open-modal="loginModal">Kyçu</button>
                 <button type="button" class="register-btn" data-open-modal="registerModal">Regjistrohu</button>
             </div>
@@ -76,7 +79,6 @@
                 <div class="hero-text">
 
                     <span class="hero-label">
-                        <i class="fa-solid fa-wand-magic-sparkles"></i>
                         Gjithçka që të nevojitet, në një vend
                     </span>
 
@@ -337,7 +339,7 @@
         </div>
 
         <div class="footer-bottom">
-            <p>© 2026 GjejShërbim. Të gjitha të drejtat e rezervuara.</p>
+            <p>2026 GjejShërbim</p>
         </div>
 
     </footer>
@@ -347,7 +349,6 @@
     <div class="modal-backdrop" id="contactModal" role="dialog" aria-modal="true" aria-labelledby="contactTitle">
         <div class="modal-card">
             <button class="modal-close" type="button" aria-label="Mbyll"><i class="fa-solid fa-xmark"></i></button>
-            <span class="section-label">DËRGONI NJË MESAZH</span>
             <h2 id="contactTitle">Kontaktoni ofruesin</h2>
             <p class="modal-sub" id="contactSub"></p>
             <form id="contactForm" novalidate>
@@ -421,6 +422,15 @@
         <i class="fa-solid fa-arrow-up"></i>
     </button>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <div class="wishlist-backdrop" id="wishlistBackdrop" hidden></div>
+    <aside class="wishlist-panel" id="wishlistPanel" aria-labelledby="wishlistTitle" aria-hidden="true" inert>
+        <div class="wishlist-header">
+            <div><h2 id="wishlistTitle">Wishlist</h2></div>
+            <button type="button" class="wishlist-close" id="wishlistClose" aria-label="Close wishlist"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="wishlist-items" id="wishlistItems"></div>
+    </aside>
 
     <script src="script.js"></script>
 
