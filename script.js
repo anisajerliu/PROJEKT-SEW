@@ -9,7 +9,7 @@ const CONFIG = {
     ITEMS_PER_PAGE: 6
 };
 
-const CATEGORIES = [
+let CATEGORIES = [
     { name: "Elektricistë", desc: "Instalime dhe riparime elektrike", icon: "fa-bolt", color: "accent-orange" },
     { name: "Dentistë", desc: "Kujdes dhe trajtime dentare", icon: "fa-tooth", color: "accent-blue" },
     { name: "Sallone bukurie", desc: "Shërbime bukurie dhe kujdesi", icon: "fa-spa", color: "accent-pink" },
@@ -22,8 +22,8 @@ const CATEGORIES = [
     { name: "Kopshtarë", desc: "Kujdes dhe mirëmbajtje kopshtesh", icon: "fa-seedling", color: "accent-green" }
 ];
 
-const SERVICES = [
-    { id: 1, category: "Elektricistë", title: "Instalime dhe riparime elektrike", provider: "A.A", location: "Gjilan", price: 25, rating: 4.9, img: "https://images.unsplash.com/photo-1621905252507-b35492cc74b4?w=600" },
+let SERVICES = [
+    { id: 1, category: "Elektricistë", title: "Instalime dhe riparime elektrike", provider: "xA", location: "Gjilan", price: 25, rating: 4.9, img: "https://images.unsplash.com/photo-1621905252507-b35492cc74b4?w=600" },
     { id: 2, category: "Pastrim i shtëpive", title: "Pastrim profesional i ambienteve", provider: "A.B", location: "Prishtinë", price: 30, rating: 4.8, img: "https://images.unsplash.com/photo-1581578731548-c64695cc6952?w=600" },
     { id: 3, category: "Hidraulikë", title: "Instalime dhe riparime hidraulike", provider: "A.C", location: "Ferizaj", price: 20, rating: 4.7, img: "https://images.unsplash.com/photo-1607472586893-edb57bdc0e39?w=600" },
     { id: 4, category: "Dentistë", title: "Kontroll dhe pastrim dentar", provider: "A.D", location: "Prishtinë", price: 20, rating: 4.9, img: "https://images.unsplash.com/photo-1606811971618-4486d14f3f99?w=600" },
@@ -34,6 +34,39 @@ const SERVICES = [
     { id: 9, category: "Shërbime të ndërtimit", title: "Renovim dhe punime të brendshme", provider: "A.I", location: "Gjilan", price: 50, rating: 4.8, img: "https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=600" },
     { id: 10, category: "Kopshtarë", title: "Mirëmbajtje dhe rregullim kopshti", provider: "A.J", location: "Pejë", price: 20, rating: 4.7, img: "https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=600" }
 ];
+
+// The admin dashboard and public site share these browser storage keys.
+// Admin services only appear publicly after approval.
+function loadAdminCatalog() {
+    const savedCategories = store.get("gjej_categories", null);
+    const savedServices = store.get("gjej_services", null);
+
+    if (Array.isArray(savedCategories)) {
+        const colors = ["accent-orange", "accent-blue", "accent-green", "accent-purple", "accent-yellow", "accent-pink"];
+        CATEGORIES = savedCategories.map((category, index) => ({
+            name: String(category.name || "Kategori"),
+            desc: category.desc || "Shërbime profesionale",
+            icon: category.icon || "fa-folder",
+            color: category.color || colors[index % colors.length],
+            short: category.short
+        }));
+    }
+
+    if (Array.isArray(savedServices)) {
+        SERVICES = savedServices
+            .filter(service => service.status === "Aprovuar")
+            .map((service, index) => ({
+                id: Number(service.id) || Date.now() + index,
+                category: String(service.category || "Të tjera"),
+                title: String(service.name || "Shërbim"),
+                provider: String(service.provider || "Ofrues"),
+                location: String(service.location || "Kosovë"),
+                price: Number(service.price) || 0,
+                rating: Number(service.rating) || 5,
+                img: service.img || "https://images.unsplash.com/photo-1521737711867-e3b97375f902?w=600"
+            }));
+    }
+}
 
 // Shkurtesa për përzgjedhjen e elementeve HTML.
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -598,6 +631,7 @@ if (backToTop) {
 }
 
 // Inicializimi i faqes.
+loadAdminCatalog();
 reveal($$(".step-card, .provider-content"));
 renderCategories();
 renderFilters();
@@ -605,3 +639,17 @@ renderServices();
 renderProviders();
 renderWishlist();
 onScroll();
+
+// Keep an already-open public page in sync when the admin changes the catalog in another tab.
+window.addEventListener("storage", event => {
+    if (event.key !== "gjej_services" && event.key !== "gjej_categories") return;
+    loadAdminCatalog();
+    if (state.category !== "all" && !CATEGORIES.some(category => category.name === state.category)) {
+        state.category = "all";
+    }
+    renderCategories();
+    renderFilters();
+    renderServices();
+    renderProviders();
+    renderWishlist();
+});
