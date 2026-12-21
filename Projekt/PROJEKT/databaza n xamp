@@ -1,0 +1,80 @@
+
+CREATE DATABASE gjej_sherbim
+CHARACTER SET utf8mb4
+COLLATE utf8mb4_unicode_ci;
+
+USE gjej_sherbim;
+
+
+-- Tabela e përdoruesve
+CREATE TABLE users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(150) NOT NULL UNIQUE,
+    password VARCHAR(255) NOT NULL,
+    role ENUM('admin', 'klient', 'ofrues') DEFAULT 'klient',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+
+-- Tabela e kategorive
+CREATE TABLE categories (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL
+);
+
+
+-- Tabela e shërbimeve
+CREATE TABLE services (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    category_id INT,
+    name VARCHAR(150) NOT NULL,
+    description TEXT,
+    status ENUM('Në pritje', 'Aprovuar', 'Refuzuar')
+        DEFAULT 'Në pritje',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (user_id) REFERENCES users(id),
+    FOREIGN KEY (category_id) REFERENCES categories(id)
+);
+
+
+-- Tabela e mesazheve
+CREATE TABLE messages (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT,
+    email VARCHAR(150) NOT NULL,
+    message TEXT NOT NULL,
+    status ENUM('Lexuar', 'I palexuar') DEFAULT 'I palexuar',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (user_id) REFERENCES users(id)
+    ON DELETE SET NULL
+);
+
+
+-- Tabela e njoftimeve
+CREATE TABLE notifications (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    title VARCHAR(150) NOT NULL,
+    message TEXT NOT NULL,
+    is_read TINYINT(1) DEFAULT 0,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+
+-- Kategoritë fillestare
+INSERT INTO categories (name) VALUES
+('Teknologji'),
+('Elektricist'),
+('Pastrim'),
+('Kopshtari');
+
+CREATE TABLE login_activity (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    email VARCHAR(150) NOT NULL,
+    login_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);

@@ -1,0 +1,142 @@
+CREATE DATABASE IF NOT EXISTS `gjej_sherbim`
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
+
+USE `gjej_sherbim`;
+
+SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
+SET time_zone = "+00:00";
+SET NAMES utf8mb4;
+
+-- --------------------------------------------------------
+-- Përdoruesit
+-- --------------------------------------------------------
+
+CREATE TABLE `users` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `name` varchar(100) NOT NULL,
+  `email` varchar(150) NOT NULL,
+  `password` varchar(255) NOT NULL,
+  `role` enum('admin','klient','ofrues') DEFAULT 'klient',
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `phone` varchar(40) DEFAULT NULL,
+  `location` varchar(120) DEFAULT NULL,
+  `offered_service` varchar(150) DEFAULT NULL,
+  `account_status` varchar(20) NOT NULL DEFAULT 'approved',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `email` (`email`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Vetëm administratori
+INSERT INTO `users` (`id`, `name`, `email`, `password`, `role`, `created_at`, `phone`, `location`, `offered_service`, `account_status`) VALUES
+(2, 'Admin', 'admin@gjejsherbim.com', '$2y$10$PG4id2WUG44D3AUP97iMHeYMx2Pr7XgImF0c1RAyS23IIzlXHogN.', 'admin', '2026-12-07 14:22:22', NULL, NULL, NULL, 'approved');
+
+ALTER TABLE `users` AUTO_INCREMENT = 3;
+
+-- --------------------------------------------------------
+-- Kategoritë
+-- --------------------------------------------------------
+
+CREATE TABLE `categories` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `name` varchar(100) NOT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO `categories` (`id`, `name`) VALUES
+(1, 'Teknologji'),
+(2, 'Elektricist'),
+(3, 'Pastrim'),
+(4, 'Kopshtari'),
+(5, 'Fotografi'),
+(6, 'Sallone bukurie'),
+(7, 'Organizim Eventesh');
+
+ALTER TABLE `categories` AUTO_INCREMENT = 8;
+
+-- --------------------------------------------------------
+-- Shërbimet
+-- --------------------------------------------------------
+
+CREATE TABLE `services` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `user_id` int(11) NOT NULL,
+  `category_id` int(11) DEFAULT NULL,
+  `name` varchar(150) NOT NULL,
+  `description` text DEFAULT NULL,
+  `status` enum('Në pritje','Aprovuar','Refuzuar') DEFAULT 'Në pritje',
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `image` varchar(255) DEFAULT NULL,
+  `price` decimal(10,2) DEFAULT NULL,
+  `location` varchar(120) DEFAULT NULL,
+  `availability` varchar(150) DEFAULT NULL,
+  `experience` tinyint(3) UNSIGNED DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `user_id` (`user_id`),
+  KEY `category_id` (`category_id`),
+  CONSTRAINT `services_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`),
+  CONSTRAINT `services_ibfk_2` FOREIGN KEY (`category_id`) REFERENCES `categories` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+-- Mesazhet
+-- --------------------------------------------------------
+
+CREATE TABLE `messages` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `user_id` int(11) DEFAULT NULL,
+  `email` varchar(150) NOT NULL,
+  `message` text NOT NULL,
+  `status` enum('Lexuar','I palexuar') DEFAULT 'I palexuar',
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `sender_id` int(11) DEFAULT NULL,
+  `receiver_id` int(11) DEFAULT NULL,
+  `receiver_type` varchar(20) NOT NULL DEFAULT 'admin',
+  `service_title` varchar(150) DEFAULT NULL,
+  `provider_name` varchar(150) DEFAULT NULL,
+  `deleted_by_sender` tinyint(1) NOT NULL DEFAULT 0,
+  `deleted_by_receiver` tinyint(1) NOT NULL DEFAULT 0,
+  PRIMARY KEY (`id`),
+  KEY `user_id` (`user_id`),
+  CONSTRAINT `messages_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+-- Njoftimet
+-- --------------------------------------------------------
+
+CREATE TABLE `notifications` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `title` varchar(150) NOT NULL,
+  `message` text NOT NULL,
+  `is_read` tinyint(1) DEFAULT 0,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+-- Historiku i hyrjeve
+-- --------------------------------------------------------
+
+CREATE TABLE `login_activity` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `user_id` int(11) NOT NULL,
+  `email` varchar(150) NOT NULL,
+  `login_time` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  KEY `user_id` (`user_id`),
+  CONSTRAINT `login_activity_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+-- Emailet e bllokuara
+-- --------------------------------------------------------
+
+CREATE TABLE `blocked_emails` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `email` varchar(150) NOT NULL,
+  `reason` varchar(255) DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `email` (`email`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
