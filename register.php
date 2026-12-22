@@ -6,10 +6,14 @@ require_once "config/database.php";
 
 $error = "";
 $success = "";
+$showLoginLink = true;
 
 $name = "";
 $email = "";
 $role = "klient";
+$phone = "";
+$location = "";
+$offeredService = "";
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
@@ -17,6 +21,9 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $email = trim($_POST["email"] ?? "");
     $password = $_POST["password"] ?? "";
     $role = $_POST["role"] ?? "klient";
+    $phone = trim($_POST["phone"] ?? "");
+    $location = trim($_POST["location"] ?? "");
+    $offeredService = trim($_POST["offered_service"] ?? "");
 
     if ($name == "" || $email == "" || $password == "") {
         $error = "Ju lutem plotësoni të gjitha fushat.";
@@ -33,13 +40,23 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     elseif (!in_array($role, ["klient", "ofrues"])) {
         $error = "Roli i zgjedhur nuk është i vlefshëm.";
     }
+    elseif ($role == "ofrues" && ($phone == "" || $location == "" || $offeredService == "")) {
+        $error = "Ofruesi duhet të plotësojë telefonin, vendin dhe shërbimin që ofron.";
+    }
     else {
 
         $sql = "SELECT id FROM users WHERE email = ?";
         $stmt = $pdo->prepare($sql);
         $stmt->execute([$email]);
 
-        if ($stmt->fetch()) {
+        $blockedStmt = $pdo->prepare("SELECT id FROM blocked_emails WHERE email = ?");
+        $blockedStmt->execute([strtolower($email)]);
+
+        if ($blockedStmt->fetch()) {
+
+            $error = "Ky email nuk lejohet të regjistrohet në platformë.";
+
+        } elseif ($stmt->fetch()) {
 
             $error = "Ky email është i regjistruar tashmë.";
 
@@ -47,8 +64,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
             $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
 
-            $sql = "INSERT INTO users (name, email, password, role)
-                    VALUES (?, ?, ?, ?)";
+            $accountStatus = $role == "ofrues" ? "pending" : "approved";
+
+            $sql = "INSERT INTO users (name, email, password, role, phone, location, offered_service, account_status)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
 
             $stmt = $pdo->prepare($sql);
 
@@ -58,14 +77,34 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                     $name,
                     $email,
                     $hashedPassword,
-                    $role
+                    $role,
+                    $role == "ofrues" ? $phone : null,
+                    $role == "ofrues" ? $location : null,
+                    $role == "ofrues" ? $offeredService : null,
+                    $accountStatus
                 ]);
 
-                $success = "Regjistrimi u realizua me sukses! Tani mund të kyçeni.";
+                if ($role == "ofrues") {
+                    $success = "Të dhënat u dërguan, prisni derisa administratori t'ju pranojë.";
+                    $showLoginLink = false;
+                    try {
+                        $notice = $pdo->prepare("INSERT INTO notifications (title, message) VALUES (?, ?)");
+                        $notice->execute([
+                            "Ofrues i ri",
+                            $name . " kërkon të pranohet si ofrues."
+                        ]);
+                    } catch (PDOException $e) {
+                    }
+                } else {
+                    $success = "Regjistrimi u realizua me sukses! Tani mund të kyçeni.";
+                }
 
                 $name = "";
                 $email = "";
                 $role = "klient";
+                $phone = "";
+                $location = "";
+                $offeredService = "";
 
             } catch (PDOException $e) {
 
@@ -133,9 +172,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
                     <?= htmlspecialchars($success, ENT_QUOTES, 'UTF-8') ?>
 
+                    <?php if ($showLoginLink): ?>
                     <br><br>
-
                     <a href="login.php">Kyçu në llogarinë tënde</a>
+                    <?php endif; ?>
                 </div>
 
             <?php endif; ?>
@@ -205,6 +245,26 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                     </select>
                 </div>
 
+                <div id="ofruesFields" class="ofrues-extra-fields" <?= $role == "ofrues" ? "" : "hidden" ?>>
+                    <label for="phone">Numri i telefonit</label>
+                    <div class="register-input">
+                        <i class="fa-solid fa-phone"></i>
+                        <input type="text" id="phone" name="phone" placeholder="+383 44 000 000" value="<?= htmlspecialchars($phone, ENT_QUOTES, 'UTF-8') ?>">
+                    </div>
+
+                    <label for="offered_service">Çfarë shërbimi ofron?</label>
+                    <div class="register-input">
+                        <i class="fa-solid fa-briefcase"></i>
+                        <input type="text" id="offered_service" name="offered_service" placeholder="p.sh. Elektricist" value="<?= htmlspecialchars($offeredService, ENT_QUOTES, 'UTF-8') ?>">
+                    </div>
+
+                    <label for="location">Në cilin vend jepet shërbimi?</label>
+                    <div class="register-input">
+                        <i class="fa-solid fa-location-dot"></i>
+                        <input type="text" id="location" name="location" placeholder="p.sh. Prishtinë" value="<?= htmlspecialchars($location, ENT_QUOTES, 'UTF-8') ?>">
+                    </div>
+                </div>
+
                 <button type="submit" class="register-submit">
                     Krijo llogarinë
                     <i class="fa-solid fa-arrow-right"></i>
@@ -231,6 +291,13 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     </div>
 
 </div>
+
+<script>
+document.getElementById("role")?.addEventListener("change", function () {
+    const extra = document.getElementById("ofruesFields");
+    if (extra) extra.hidden = this.value !== "ofrues";
+});
+</script>
 
 </body>
 </html>

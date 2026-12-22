@@ -25,6 +25,16 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
         if ($user && password_verify($password, $user["password"])) {
 
+            $accountStatus = $user["account_status"] ?? "approved";
+
+            if ($accountStatus == "blocked") {
+                $error = "Llogaria juaj është bllokuar nga administratori.";
+            } elseif ($user["role"] == "ofrues" && $accountStatus == "rejected") {
+                $error = "Kërkesa juaj për ofrues u refuzua nga administratori.";
+            } elseif ($user["role"] == "ofrues" && $accountStatus != "approved") {
+                $error = "Të dhënat u dërguan, prisni derisa administratori t'ju pranojë.";
+            } else {
+
             // Krijimi i sesionit
             session_regenerate_id(true);
 
@@ -67,6 +77,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             }
 
             exit;
+
+            }
 
         } else {
 

@@ -9,64 +9,62 @@ const CONFIG = {
     ITEMS_PER_PAGE: 6
 };
 
-let CATEGORIES = [
-    { name: "Elektricistë", desc: "Instalime dhe riparime elektrike", icon: "fa-bolt", color: "accent-orange" },
-    { name: "Dentistë", desc: "Kujdes dhe trajtime dentare", icon: "fa-tooth", color: "accent-blue" },
-    { name: "Sallone bukurie", desc: "Shërbime bukurie dhe kujdesi", icon: "fa-spa", color: "accent-pink" },
-    { name: "Mjeshtër shtëpiak", desc: "Riparime dhe punë në shtëpi", icon: "fa-screwdriver-wrench", color: "accent-yellow" },
-    { name: "Hidraulikë", desc: "Riparime dhe instalime", icon: "fa-faucet", color: "accent-blue" },
-    { name: "Pastrim i shtëpive", desc: "Pastrim i shtëpive dhe lokaleve", icon: "fa-broom", color: "accent-green" },
-    { name: "Mekanikë", desc: "Diagnostikim dhe riparim automjetesh", icon: "fa-car", color: "accent-purple" },
-    { name: "Riparim i kompjuterëve", desc: "Riparim dhe mirëmbajtje IT", icon: "fa-laptop-code", color: "accent-blue" },
-    { name: "Shërbime të ndërtimit", desc: "Ndërtim, renovim dhe punime", icon: "fa-hammer", color: "accent-yellow", short: "Ndërtim" },
-    { name: "Kopshtarë", desc: "Kujdes dhe mirëmbajtje kopshtesh", icon: "fa-seedling", color: "accent-green" }
-];
+// Ikona dhe ngjyra të veçanta për secilën kategori të GjejShërbim.
+// Emrat normalizohen më poshtë, prandaj funksionojnë edhe me/pa ë dhe ç.
+const CATEGORY_STYLES = {
+    "teknologji": { icon: "fa-laptop-code", color: "accent-blue" },
+    "riparim kompjuteresh": { icon: "fa-laptop", color: "accent-blue" },
+    "riparim i kompjuterave": { icon: "fa-laptop", color: "accent-blue" },
+    "riparim i kompjuterëve": { icon: "fa-laptop", color: "accent-blue" },
+    "elektricist": { icon: "fa-bolt", color: "accent-orange" },
+    "pastrim": { icon: "fa-broom", color: "accent-green" },
+    "pastrim i shtepive": { icon: "fa-broom", color: "accent-green" },
+    "kopshtari": { icon: "fa-seedling", color: "accent-green" },
+    "fotografi": { icon: "fa-camera", color: "accent-orange" },
+    "fotograf": { icon: "fa-camera", color: "accent-orange" },
+    "sallone bukurie": { icon: "fa-spa", color: "accent-pink" },
+    "parukeri": { icon: "fa-scissors", color: "accent-pink" },
+    "organizim eventesh": { icon: "fa-champagne-glasses", color: "accent-yellow" },
+    "dyer dhe dritare": { icon: "fa-door-open", color: "accent-blue" },
+    "hidraulik": { icon: "fa-faucet", color: "accent-green" },
+    "hidraulike": { icon: "fa-faucet", color: "accent-green" },
+    "fitnes dhe trajner personal": { icon: "fa-dumbbell", color: "accent-purple" },
+    "fitnes": { icon: "fa-dumbbell", color: "accent-purple" },
+    "autoshkolle": { icon: "fa-car", color: "accent-orange" },
+    "dentist": { icon: "fa-tooth", color: "accent-green" },
+    "veterinar": { icon: "fa-paw", color: "accent-yellow" },
+    "mekanik": { icon: "fa-screwdriver-wrench", color: "accent-blue" },
+    "sherbime te ndertimit": { icon: "fa-trowel-bricks", color: "accent-orange" }
+};
 
-let SERVICES = [
-    { id: 1, category: "Elektricistë", title: "Instalime dhe riparime elektrike", provider: "xA", location: "Gjilan", price: 25, rating: 4.9, img: "https://images.unsplash.com/photo-1621905252507-b35492cc74b4?w=600" },
-    { id: 2, category: "Pastrim i shtëpive", title: "Pastrim profesional i ambienteve", provider: "A.B", location: "Prishtinë", price: 30, rating: 4.8, img: "https://images.unsplash.com/photo-1581578731548-c64695cc6952?w=600" },
-    { id: 3, category: "Hidraulikë", title: "Instalime dhe riparime hidraulike", provider: "A.C", location: "Ferizaj", price: 20, rating: 4.7, img: "https://images.unsplash.com/photo-1607472586893-edb57bdc0e39?w=600" },
-    { id: 4, category: "Dentistë", title: "Kontroll dhe pastrim dentar", provider: "A.D", location: "Prishtinë", price: 20, rating: 4.9, img: "https://images.unsplash.com/photo-1606811971618-4486d14f3f99?w=600" },
-    { id: 5, category: "Sallone bukurie", title: "Stilim dhe kujdes për flokët", provider: "A.E", location: "Gjilan", price: 15, rating: 4.8, img: "https://images.unsplash.com/photo-1560066984-138dadb4c035?w=600" },
-    { id: 6, category: "Mjeshtër shtëpiak", title: "Montim mobiliesh dhe rafte", provider: "A.F", location: "Ferizaj", price: 18, rating: 4.7, img: "https://images.unsplash.com/photo-1581141849291-1125c7b692b5?w=600" },
-    { id: 7, category: "Mekanikë", title: "Diagnostikim i automjetit", provider: "A.G", location: "Prizren", price: 25, rating: 4.8, img: "https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?w=600" },
-    { id: 8, category: "Riparim i kompjuterëve", title: "Diagnostikim dhe riparim laptopi", provider: "A.H", location: "Prishtinë", price: 15, rating: 4.9, img: "https://images.unsplash.com/photo-1587202372775-e229f172b9d7?w=600" },
-    { id: 9, category: "Shërbime të ndërtimit", title: "Renovim dhe punime të brendshme", provider: "A.I", location: "Gjilan", price: 50, rating: 4.8, img: "https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=600" },
-    { id: 10, category: "Kopshtarë", title: "Mirëmbajtje dhe rregullim kopshti", provider: "A.J", location: "Pejë", price: 20, rating: 4.7, img: "https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=600" }
-];
-
-// The admin dashboard and public site share these browser storage keys.
-// Admin services only appear publicly after approval.
-function loadAdminCatalog() {
-    const savedCategories = store.get("gjej_categories", null);
-    const savedServices = store.get("gjej_services", null);
-
-    if (Array.isArray(savedCategories)) {
-        const colors = ["accent-orange", "accent-blue", "accent-green", "accent-purple", "accent-yellow", "accent-pink"];
-        CATEGORIES = savedCategories.map((category, index) => ({
-            name: String(category.name || "Kategori"),
-            desc: category.desc || "Shërbime profesionale",
-            icon: category.icon || "fa-folder",
-            color: category.color || colors[index % colors.length],
-            short: category.short
-        }));
-    }
-
-    if (Array.isArray(savedServices)) {
-        SERVICES = savedServices
-            .filter(service => service.status === "Aprovuar")
-            .map((service, index) => ({
-                id: Number(service.id) || Date.now() + index,
-                category: String(service.category || "Të tjera"),
-                title: String(service.name || "Shërbim"),
-                provider: String(service.provider || "Ofrues"),
-                location: String(service.location || "Kosovë"),
-                price: Number(service.price) || 0,
-                rating: Number(service.rating) || 5,
-                img: service.img || "https://images.unsplash.com/photo-1521737711867-e3b97375f902?w=600"
-            }));
-    }
+function normalizeCategoryName(name) {
+    return String(name || "").toLocaleLowerCase("sq-AL").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
 }
+
+function getCategoryStyle(name) {
+    const normalizedName = normalizeCategoryName(name);
+    return CATEGORY_STYLES[normalizedName] || { icon: "fa-briefcase", color: "accent-blue" };
+}
+
+let CATEGORIES = [];
+
+// Shërbimet vijnë vetëm nga databaza (index.php -> window.DB_SERVICES).
+let SERVICES = [];
+
+// Shërbimet vijnë nga databaza (index.php -> window.DB_SERVICES);
+// kategoritë krijohen vetëm nga shërbimet që ekzistojnë.
+(function loadDatabaseServices() {
+    const dbServices = Array.isArray(window.DB_SERVICES) ? window.DB_SERVICES : [];
+    dbServices.forEach(item => {
+        if (!CATEGORIES.some(category => category.name === item.category)) {
+            const style = getCategoryStyle(item.category);
+            CATEGORIES.push({ name: item.category, desc: "Shërbime nga ofrues të regjistruar", icon: style.icon, color: style.color });
+        }
+    });
+    SERVICES = dbServices;
+})();
+
+const priceLabel = item => item.price > 0 ? `${item.price}€` : "Sipas marrëveshjes";
 
 // Shkurtesa për përzgjedhjen e elementeve HTML.
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -187,8 +185,8 @@ function renderWishlist() {
     if (wishlistItems) {
         wishlistItems.innerHTML = items.length ? items.map(item => `
             <article class="wishlist-item" data-id="${item.id}">
-                <img src="${esc(item.img)}" alt="" loading="lazy">
-                <div class="wishlist-item-info"><span>${esc(item.category)}</span><h3>${esc(item.title)}</h3><p>${esc(item.location)} · ${item.price}€</p></div>
+                ${item.img ? `<img src="${esc(item.img)}" alt="" loading="lazy">` : ""}
+                <div class="wishlist-item-info"><span>${esc(item.category)}</span><h3>${esc(item.title)}</h3><p>${esc(item.location)} · ${esc(priceLabel(item))}</p></div>
                 <button type="button" class="wishlist-remove" aria-label="Remove ${esc(item.title)} from wishlist"><i class="fa-solid fa-trash-can"></i></button>
             </article>
         `).join("") : '<div class="wishlist-empty"><i class="fa-regular fa-heart"></i><p>Ende nuk ka të preferuara.</p></div>';
@@ -246,20 +244,43 @@ function getFilteredServices() {
 
 function renderCategories() {
     if (!categoryGrid) return;
+    if (CATEGORIES.length === 0) {
+        categoryGrid.innerHTML = '<p style="grid-column:1/-1;color:#64748b">Kategoritë shfaqen sapo të publikohet një shërbim.</p>';
+        return;
+    }
     categoryGrid.innerHTML = CATEGORIES.map(category => `
         <div class="category-card" data-category="${esc(category.name)}" role="button" tabindex="0">
             <div class="category-icon ${category.color}"><i class="fa-solid ${category.icon}"></i></div>
             <h3>${esc(category.name)}</h3>
-            <p>${esc(category.desc)}</p>
         </div>
     `).join("");
     reveal($$(".category-card", categoryGrid));
+    setupCategoryToggle();
+}
+
+// Shfaq vetëm 6 kategori; butoni poshtë i hap ose i mbyll të tjerat.
+function setupCategoryToggle() {
+    const button = $("#toggleCategories");
+    if (!button) return;
+    const cards = $$(".category-card", categoryGrid);
+    let expanded = false;
+    const update = () => {
+        cards.forEach((card, index) => card.style.display = expanded || index < 6 ? "" : "none");
+        button.innerHTML = expanded
+            ? 'Shiko më pak <i class="fa-solid fa-arrow-up"></i>'
+            : 'Shiko të gjitha <i class="fa-solid fa-arrow-down"></i>';
+    };
+    button.hidden = cards.length <= 6;
+    button.onclick = () => { expanded = !expanded; update(); };
+    update();
 }
 
 function renderFilters() {
     if (!filterWrap) return;
-    const buttons = [{ name: "all", label: "Të gjitha" }]
-        .concat(CATEGORIES.map(category => ({ name: category.name, label: category.short || category.name })));
+    const buttons = [{ name: "all", label: "Të gjitha" }];
+
+    // Butoni "Të gjitha" shfaqet vetëm kur është zgjedhur një kategori.
+    filterWrap.style.display = state.category === "all" ? "none" : "";
 
     filterWrap.innerHTML = buttons.map(button => `
         <button type="button" class="filter-btn${button.name === state.category ? " active" : ""}"
@@ -269,22 +290,32 @@ function renderFilters() {
 
 function serviceCardHTML(item) {
     const isFavorite = favorites.has(item.id);
+    const ratingValue = Math.max(0, Math.min(5, Number(item.rating) || 0));
+    const filledStars = Math.round(ratingValue);
+    const ratingStars = Array.from({ length: 5 }, (_, index) =>
+        `<i class="fa-${index < filledStars ? "solid" : "regular"} fa-star" aria-hidden="true"></i>`
+    ).join("");
+    const ratingLabel = ratingValue > 0
+        ? `Vlerësimi mesatar: ${ratingValue.toFixed(1)} nga 5`
+        : "Ende pa vlerësime";
     return `
-        <article class="service-card" data-id="${item.id}">
+        <article class="service-card" data-id="${item.id}" role="button" tabindex="0">
             <button class="favorite-btn${isFavorite ? " active" : ""}" type="button"
                 aria-pressed="${isFavorite}" aria-label="${isFavorite ? "Hiq nga të ruajturit" : "Ruaj shërbimin"}">
                 <i class="fa-${isFavorite ? "solid" : "regular"} fa-heart"></i>
             </button>
-            <img src="${esc(item.img)}" alt="${esc(item.title)}" width="600" height="215" loading="lazy">
+            ${item.img ? `<img src="${esc(item.img)}" alt="${esc(item.title)}" width="600" height="215" loading="lazy">` : ""}
             <div class="service-info">
                 <span class="service-category">${esc(item.category)}</span>
                 <h3>${esc(item.title)}</h3>
-                <p class="service-provider">nga ${esc(item.provider)}</p>
                 <div class="service-location"><i class="fa-solid fa-location-dot"></i> ${esc(item.location)}</div>
+                ${item.experience > 0 ? `<div class="service-location"><i class="fa-solid fa-award"></i> ${item.experience} ${item.experience === 1 ? "vit" : "vite"} përvojë</div>` : ""}
+                ${item.availability ? `<div class="service-location"><i class="fa-solid fa-clock"></i> ${esc(item.availability)}</div>` : ""}
                 <div class="service-bottom">
-                    <span><strong>${item.price}€</strong> / nga</span>
-                    <span class="rating"><i class="fa-solid fa-star"></i> ${item.rating.toFixed(1)}</span>
-        
+                    <span>${item.price > 0 ? `<strong>${item.price}€</strong>` : "<strong>Sipas marrëveshjes</strong>"}</span>
+                    <span class="rating rating-stars" title="${ratingLabel}" aria-label="${ratingLabel}">${ratingStars}</span>
+                </div>
+            </div>
         </article>`;
 }
 
@@ -311,7 +342,9 @@ function renderServices() {
 
 function renderProviders() {
     if (!providerGrid) return;
-    const topProviders = [...SERVICES].sort((a, b) => b.rating - a.rating).slice(0, 3);
+    const topProviders = SERVICES.filter(item => item.rating > 0).sort((a, b) => b.rating - a.rating).slice(0, 3);
+    const providerSection = providerGrid.closest("section");
+    if (providerSection) providerSection.hidden = topProviders.length === 0;
     providerGrid.innerHTML = topProviders.map(provider => `
         <article class="provider-card">
             <span class="provider-badge"><i class="fa-solid fa-medal"></i> Top</span>
@@ -327,6 +360,7 @@ function renderProviders() {
 
 function applyFilters({ scroll = false } = {}) {
     state.visible = CONFIG.ITEMS_PER_PAGE;
+    if (filterWrap) filterWrap.style.display = state.category === "all" ? "none" : "";
     $$(".filter-btn", filterWrap || document).forEach(button => {
         button.classList.toggle("active", button.dataset.filter === state.category);
     });
@@ -410,12 +444,26 @@ if (loadMoreBtn) {
 }
 
 // Hap formularin e kontaktit me të dhënat e shërbimit të zgjedhur.
+let selectedService = null;
+
 function contactProvider(serviceId) {
     const item = SERVICES.find(service => service.id === Number(serviceId));
     if (!item) return;
     const contactService = $("#contactService");
     const contactSub = $("#contactSub");
+    selectedService = item;
+    const contactFormEl = $("#contactForm");
+    if (contactFormEl && window.PROFILE) {
+        if (!contactFormEl.name.value) contactFormEl.name.value = window.PROFILE.name || "";
+        if (!contactFormEl.phone.value) contactFormEl.phone.value = window.PROFILE.phone || "";
+    }
     if (contactService) contactService.value = `${item.title} (${item.provider}, ${item.location})`;
+    const contactError = $("#contactForm .form-error");
+    if (contactError) {
+        contactError.textContent = window.IS_CLIENT
+            ? ""
+            : "Vetëm klientët e kyçur mund t'i dërgojnë mesazh ofruesit. Kyçu ose regjistrohu si klient.";
+    }
     if (contactSub) contactSub.textContent = `${item.title} · ${item.provider}`;
     openModal("contactModal");
 }
@@ -449,7 +497,23 @@ if (serviceGrid) {
         }
 
         const contactButton = event.target.closest("[data-contact]");
-        if (contactButton) contactProvider(contactButton.dataset.contact);
+        if (contactButton) {
+            contactProvider(contactButton.dataset.contact);
+            return;
+        }
+
+        // Klikimi kudo në kartelë hap dritaren e kontaktit për atë shërbim.
+        const card = event.target.closest(".service-card");
+        if (card) contactProvider(Number(card.dataset.id));
+    });
+
+    // Qasje me tastierë: Enter ose Space mbi kartelë.
+    serviceGrid.addEventListener("keydown", event => {
+        if (event.key !== "Enter" && event.key !== " ") return;
+        const card = event.target.closest(".service-card");
+        if (!card || event.target !== card) return;
+        event.preventDefault();
+        contactProvider(Number(card.dataset.id));
     });
 }
 
@@ -583,10 +647,63 @@ function setupForm(formId, endpointGetter, options = {}) {
     });
 }
 
-setupForm("contactForm", () => CONFIG.CONTACT_ENDPOINT, {
-    success: "Kërkesa u dërgua me sukses",
-    demoMessage: ""
-});
+// Dërgimi i mesazhit te ofruesi (vetëm klienti i kyçur).
+(function () {
+    const form = document.getElementById("contactForm");
+    if (!form) return;
+    const errorBox = $(".form-error", form);
+    const button = $("button[type=submit]", form);
+    const countWords = text => text.trim().split(/\s+/).filter(Boolean).length;
+
+    form.addEventListener("submit", async event => {
+        event.preventDefault();
+        errorBox.textContent = "";
+
+        if (!window.IS_CLIENT) {
+            errorBox.textContent = "Vetëm klientët e kyçur mund t'i dërgojnë mesazh ofruesit. Kyçu ose regjistrohu si klient.";
+            return;
+        }
+        if (!selectedService) {
+            errorBox.textContent = "Zgjidh një shërbim nga lista.";
+            return;
+        }
+        if (!form.checkValidity()) {
+            errorBox.textContent = "Plotësoni të gjitha fushat saktë (mesazhi të paktën 10 shkronja).";
+            return;
+        }
+        if (countWords(form.message.value) > 100) {
+            errorBox.textContent = "Mesazhi mund të ketë më së shumti 100 fjalë.";
+            return;
+        }
+
+        const body = new FormData();
+        body.append("to", "ofrues");
+        body.append("message", form.message.value);
+        body.append("sender_name", form.name.value);
+        body.append("sender_phone", form.phone.value);
+        body.append("service_title", selectedService.title);
+        body.append("provider_name", selectedService.provider);
+        if (selectedService.providerId) body.append("provider_id", selectedService.providerId);
+
+        button.disabled = true;
+        try {
+            const response = await fetch("send-message.php", { method: "POST", body, credentials: "same-origin" });
+            const result = await response.json();
+            if (!result.ok) {
+                errorBox.textContent = result.message;
+                return;
+            }
+            closeModals();
+            form.reset();
+            showToast("Mesazhi u dërgua. Vazhdoje bisedën te \"Mesazhet\" lart.");
+        } catch (error) {
+            errorBox.textContent = "Mesazhi nuk u dërgua. Provoni përsëri.";
+            console.error(error);
+        } finally {
+            button.disabled = false;
+        }
+    });
+})();
 
 setupForm("loginForm", () => CONFIG.LOGIN_ENDPOINT, {
     success: "U kyçet me sukses",
@@ -597,6 +714,59 @@ setupForm("registerForm", () => CONFIG.REGISTER_ENDPOINT, {
     success: "Llogaria u krijua me sukses",
     demoMessage: ""
 });
+
+
+// Formulari i kontaktit me administratorin (vetëm për klientin e kyçur).
+(function () {
+    const form = document.getElementById("adminContactForm");
+    if (!form) return;
+    const textarea = $("textarea", form);
+    const counter = $("#adminWordCount");
+    const errorBox = $("#adminContactError");
+    const button = $("button[type=submit]", form);
+    const countWords = text => text.trim().split(/\s+/).filter(Boolean).length;
+
+    textarea.addEventListener("input", () => {
+        const words = countWords(textarea.value);
+        counter.textContent = words;
+        counter.parentElement.classList.toggle("over", words > 100);
+    });
+
+    form.addEventListener("submit", async event => {
+        event.preventDefault();
+        errorBox.textContent = "";
+        const text = textarea.value.trim();
+        if (!text) {
+            errorBox.textContent = "Shkruani mesazhin.";
+            return;
+        }
+        if (countWords(text) > 100) {
+            errorBox.textContent = "Mesazhi mund të ketë më së shumti 100 fjalë.";
+            return;
+        }
+        button.disabled = true;
+        try {
+            const response = await fetch("send-message.php", {
+                method: "POST",
+                body: new FormData(form),
+                credentials: "same-origin"
+            });
+            const result = await response.json();
+            if (!result.ok) {
+                errorBox.textContent = result.message;
+                return;
+            }
+            form.reset();
+            counter.textContent = "0";
+            showToast("Mesazhi u dërgua te administratori");
+        } catch (error) {
+            errorBox.textContent = "Mesazhi nuk u dërgua. Provoni përsëri.";
+            console.error(error);
+        } finally {
+            button.disabled = false;
+        }
+    });
+})();
 
 // Header, butoni për t'u kthyer lart dhe lidhja aktive në navigim.
 const sectionElements = $$("section[id], footer[id]");
@@ -631,7 +801,6 @@ if (backToTop) {
 }
 
 // Inicializimi i faqes.
-loadAdminCatalog();
 reveal($$(".step-card, .provider-content"));
 renderCategories();
 renderFilters();
@@ -639,17 +808,3 @@ renderServices();
 renderProviders();
 renderWishlist();
 onScroll();
-
-// Keep an already-open public page in sync when the admin changes the catalog in another tab.
-window.addEventListener("storage", event => {
-    if (event.key !== "gjej_services" && event.key !== "gjej_categories") return;
-    loadAdminCatalog();
-    if (state.category !== "all" && !CATEGORIES.some(category => category.name === state.category)) {
-        state.category = "all";
-    }
-    renderCategories();
-    renderFilters();
-    renderServices();
-    renderProviders();
-    renderWishlist();
-});

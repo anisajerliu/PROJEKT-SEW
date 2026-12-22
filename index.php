@@ -1,4 +1,74 @@
+<?php
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+$isLoggedIn = isset($_SESSION["user_id"]);
+$userRole   = $_SESSION["role"] ?? "";
+$isClient   = $isLoggedIn && $userRole === "klient";
+$userName   = $_SESSION["user_name"] ?? "Profili";
+$clientProfile = ["name" => "", "phone" => ""];
+$profileUrl = $userRole === "admin" ? "admin/dashboard.php"
+            : ($userRole === "ofrues" ? "ofrues/profili.php" : "profili.php");
 
+// Shërbimet e aprovuara nga databaza (të ofruesve realë)
+require_once __DIR__ . "/config/database.php";
+$dbServices = [];
+$pendingReviews = [];
+
+if ($isClient) {
+    try {
+        $pst = $pdo->prepare("SELECT name, phone FROM users WHERE id = ?");
+        $pst->execute([(int) $_SESSION["user_id"]]);
+        $found = $pst->fetch(PDO::FETCH_ASSOC);
+        if ($found) {
+            $clientProfile = ["name" => (string) $found["name"], "phone" => (string) $found["phone"]];
+        }
+    } catch (PDOException $e) {
+    }
+}
+
+if ($isClient) {
+    try {
+        $reviewStmt = $pdo->prepare("SELECT id, service_title, service_date, service_time, price FROM service_offers WHERE client_id = ? AND status = 'Perfunduar' AND review_state = 'pending' ORDER BY updated_at ASC");
+        $reviewStmt->execute([(int) $_SESSION["user_id"]]);
+        $pendingReviews = $reviewStmt->fetchAll(PDO::FETCH_ASSOC);
+    } catch (PDOException $e) { $pendingReviews = []; }
+}
+
+try {
+    $rows = $pdo->query("
+        SELECT services.id, services.name, services.image, services.price,
+               services.location AS service_location, services.availability, services.experience,
+               categories.name AS category,
+               users.id AS provider_id, users.name AS provider, users.location, COALESCE(rv.avg_rating, 0) AS avg_rating
+        FROM services
+        INNER JOIN users ON services.user_id = users.id AND users.role = 'ofrues'
+        LEFT JOIN categories ON services.category_id = categories.id
+        LEFT JOIN (SELECT provider_id, AVG(stars) AS avg_rating FROM service_offer_reviews GROUP BY provider_id) rv ON rv.provider_id = users.id
+        WHERE services.status = 'Aprovuar'
+        ORDER BY services.created_at DESC
+    ")->fetchAll(PDO::FETCH_ASSOC);
+
+    foreach ($rows as $row) {
+        $dbServices[] = [
+            "id"         => 1000 + (int) $row["id"],
+            "category"   => $row["category"] ?: "Të tjera",
+            "title"      => $row["name"],
+            "provider"   => $row["provider"],
+            "providerId" => (int) $row["provider_id"],
+            "location"   => $row["service_location"] ?: ($row["location"] ?: "Kosovë"),
+            "availability" => $row["availability"] ?: "",
+            "experience" => (int) ($row["experience"] ?? 0),
+            "price"      => (float) ($row["price"] ?? 0),
+            "rating"     => (float) ($row["avg_rating"] ?? 0),
+            "img"        => $row["image"] ?: ""
+        ];
+    }
+} catch (PDOException $e) {
+    $dbServices = [];
+    error_log("Gabim gjatë ngarkimit të shërbimeve: " . $e->getMessage());
+}
+?>
 <!DOCTYPE html>
 <html lang="sq">
 <head>
@@ -18,6 +88,24 @@
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+.review-bell{position:relative;display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;color:#f97316;background:#fff7ed;text-decoration:none;font-size:19px;margin:0 8px}
+.review-bell span{position:absolute;top:-3px;right:-3px;background:#dc2626;color:#fff;border-radius:50%;min-width:19px;height:19px;font-size:11px;display:flex;align-items:center;justify-content:center;font-weight:700}
+.review-notifications{padding:18px 0 4px;background:#fffaf5}
+.review-notification{display:flex;gap:16px;align-items:flex-start;padding:20px;margin:0 0 14px;border:1px solid #fed7aa;border-left:5px solid #f97316;border-radius:14px;background:#fff7ed;box-shadow:0 5px 18px rgba(15,23,42,.06)}
+.review-notification-icon{width:42px;height:42px;flex:0 0 42px;border-radius:50%;display:grid;place-items:center;background:#ffedd5;color:#ea580c;font-size:18px}
+.review-notification-content{flex:1;min-width:0}
+.review-notification-content>strong{font-size:17px;color:#7c2d12}
+.review-notification-content p{margin:6px 0 12px;color:#44403c}
+.review-notification-form{display:flex;flex-wrap:wrap;align-items:center;gap:9px}
+.review-notification-form label{font-weight:600}
+.review-notification-form select,.review-notification-form input{min-height:40px;padding:8px 10px;border:1px solid #fdba74;border-radius:8px;background:white;max-width:100%}
+.review-submit,.review-later{min-height:40px;padding:9px 15px;border:0;border-radius:8px;cursor:pointer;font-weight:700}
+.review-submit{background:#f97316;color:white}.review-later{background:#fff;color:#7c2d12;border:1px solid #fdba74}
+@media(max-width:650px){.review-notification{padding:14px}.review-notification-form{align-items:stretch;flex-direction:column}.review-notification-form select,.review-notification-form input,.review-submit,.review-later{width:100%}}
+</style>
+
 </head>
 
 <body>
@@ -41,11 +129,18 @@
             <a href="#sherbimet">Shërbimet</a>
             <a href="#rreth-nesh">Rreth Nesh</a>
             <a href="#kontakti">Kontakti</a>
-            <a href="login.php">Admin</a>
 
             <div class="nav-mobile-actions">
-                <a href="login.php" class="login-btn">Kyçu</a>
-                <a href="register.php" class="register-btn">Regjistrohu</a>
+                <?php if ($isLoggedIn): ?>
+                    <?php if ($isClient || $userRole === "ofrues"): ?>
+                        <a href="chat.php" class="login-btn nav-icon-only" aria-label="Mesazhet" title="Mesazhet"><i class="fa-regular fa-comments" aria-hidden="true"></i></a>
+                    <?php endif; ?>
+                    <a href="<?= $profileUrl ?>" class="login-btn nav-icon-only" aria-label="Profili" title="Profili"><i class="fa-regular fa-user" aria-hidden="true"></i></a>
+                    <a href="logout.php" class="register-btn">Çkyçu</a>
+                <?php else: ?>
+                    <a href="login.php" class="login-btn">Kyçu</a>
+                    <a href="register.php" class="register-btn">Regjistrohu</a>
+                <?php endif; ?>
             </div>
         </nav>
 
@@ -54,9 +149,22 @@
                     aria-label="Lista e dëshirave">
                 <i class="fa-regular fa-heart"></i>
             </button>
+            <?php if ($isClient && !empty($pendingReviews)): ?>
+                <a href="#main" class="review-bell" aria-label="Njoftime për vlerësim" title="Ke shërbime për të vlerësuar">
+                    <i class="fa-regular fa-bell"></i><span><?= count($pendingReviews) ?></span>
+                </a>
+            <?php endif; ?>
 
-            <a href="login.php" class="login-btn">Kyçu</a>
-            <a href="register.php" class="register-btn">Regjistrohu</a>
+            <?php if ($isLoggedIn): ?>
+                <?php if ($isClient || $userRole === "ofrues"): ?>
+                    <a href="chat.php" class="login-btn nav-icon-only" aria-label="Mesazhet" title="Mesazhet"><i class="fa-regular fa-comments" aria-hidden="true"></i></a>
+                <?php endif; ?>
+                <a href="<?= $profileUrl ?>" class="login-btn nav-icon-only" aria-label="Profili" title="Profili"><i class="fa-regular fa-user" aria-hidden="true"></i></a>
+                <a href="logout.php" class="register-btn">Çkyçu</a>
+            <?php else: ?>
+                <a href="login.php" class="login-btn">Kyçu</a>
+                <a href="register.php" class="register-btn">Regjistrohu</a>
+            <?php endif; ?>
         </div>
 
         <button class="menu-toggle" id="menuToggle" type="button"
@@ -69,6 +177,39 @@
 
 
 <main id="main">
+
+<?php if ($isClient && !empty($pendingReviews)): ?>
+<section class="review-notifications" aria-label="Njoftimet për vlerësim">
+  <div class="container">
+    <?php foreach ($pendingReviews as $review): ?>
+      <article class="review-notification">
+        <div class="review-notification-icon"><i class="fa-solid fa-bell"></i></div>
+        <div class="review-notification-content">
+          <strong>Shërbimi juaj është përfunduar!</strong>
+          <p>Ofruesi e ka përfunduar shërbimin <b><?= htmlspecialchars($review["service_title"], ENT_QUOTES, "UTF-8") ?></b>.
+          Si ishte përvoja juaj?</p>
+          <form action="review-offer.php" method="POST" class="review-notification-form">
+            <input type="hidden" name="offer_id" value="<?= (int)$review["id"] ?>">
+            <label for="stars-<?= (int)$review["id"] ?>">Vlerësimi juaj</label>
+            <select id="stars-<?= (int)$review["id"] ?>" name="stars" required>
+              <option value="">Zgjidh yjet</option>
+              <option value="5">★★★★★ – Shkëlqyeshëm</option>
+              <option value="4">★★★★☆ – Shumë mirë</option>
+              <option value="3">★★★☆☆ – Mirë</option>
+              <option value="2">★★☆☆☆ – Dobët</option>
+              <option value="1">★☆☆☆☆ – Shumë dobët</option>
+            </select>
+            <input type="text" name="comment" maxlength="1000" placeholder="Koment (opsional)">
+            <button type="submit" class="review-submit">Dërgo vlerësimin</button>
+            <button type="submit" name="skip" value="1" class="review-later">Më vonë / Anashkalo</button>
+          </form>
+        </div>
+      </article>
+    <?php endforeach; ?>
+  </div>
+</section>
+<?php endif; ?>
+
 
     <!-- HERO -->
     <section class="hero" id="ballina">
@@ -166,14 +307,15 @@
                     <h2>Çfarë shërbimi të nevojitet?</h2>
                     <p>Zgjidh një kategori dhe gjej profesionistë pranë teje.</p>
                 </div>
-
-                <a href="#sherbimet" class="view-all" data-reset-filters>
-                    Shiko të gjitha
-                    <i class="fa-solid fa-arrow-right"></i>
-                </a>
             </div>
 
             <div class="category-grid" id="categoryGrid"></div>
+
+            <div style="text-align:center;margin-top:28px">
+                <button type="button" class="view-all" id="toggleCategories" style="background:none;border:0;cursor:pointer;font:inherit;font-weight:700">
+                    Shiko të gjitha <i class="fa-solid fa-arrow-down"></i>
+                </button>
+            </div>
 
         </div>
     </section>
@@ -317,11 +459,91 @@
         </div>
     </section>
 
+    <!-- KONTAKTI ME ADMININ -->
+    <section class="contact-section" id="kontakti">
+        <div class="container contact-wrap">
+
+            <div class="contact-intro">
+                <span class="section-label">KONTAKTI</span>
+                <h2>Na shkruani</h2>
+                <p>Keni pyetje ose nevojë për ndihmë? Dërgojini mesazh administratorit të platformës.</p>
+            </div>
+
+            <div class="contact-box">
+            <?php if ($isClient): ?>
+                <form id="adminContactForm" novalidate>
+                    <input type="hidden" name="to" value="admin">
+
+                    <label>Mesazhi (maksimumi 100 fjalë)
+                        <textarea name="message" rows="5" required
+                                  placeholder="Shkruani mesazhin tuaj për administratorin..."></textarea>
+                    </label>
+
+                    <p class="contact-counter"><span id="adminWordCount">0</span> / 100 fjalë</p>
+                    <p class="form-error" id="adminContactError" role="alert"></p>
+
+                    <button class="register-btn modal-submit" type="submit">
+                        Dërgo mesazhin <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+                </form>
+            <?php elseif ($isLoggedIn): ?>
+                <div class="contact-locked">
+                    <i class="fa-solid fa-lock"></i>
+                    <h3>Vetëm për klientët</h3>
+                    <p>Ky formular është i hapur vetëm për llogaritë e klientëve.</p>
+                </div>
+            <?php else: ?>
+                <div class="contact-locked">
+                    <i class="fa-solid fa-lock"></i>
+                    <h3>Duhet të kyçeni</h3>
+                    <p>Vetëm klientët e kyçur mund t'i dërgojnë mesazh administratorit.</p>
+                    <div class="contact-locked-actions">
+                        <a href="login.php" class="login-btn">Kyçu</a>
+                        <a href="register.php" class="register-btn">Regjistrohu</a>
+                    </div>
+                </div>
+            <?php endif; ?>
+            </div>
+
+        </div>
+    </section>
+
 </main>
 
 
+<?php if ($isClient && !empty($pendingReviews)): ?>
+<div class="modal-backdrop review-backdrop" id="serviceReviewModal" role="dialog" aria-modal="true" style="display:flex;z-index:9999">
+  <div class="modal-card review-card">
+    <span class="section-label">SHËRBIM I PËRFUNDUAR</span>
+    <h2>Si ishte përvoja jote?</h2>
+    <p class="modal-sub">Ofruesi e ka shënuar këtë shërbim si të përfunduar. Vlerësimi yt është opsional.</p>
+    <p><strong><?= htmlspecialchars($pendingReviews[0]['service_title'], ENT_QUOTES, 'UTF-8') ?></strong></p>
+    <form method="post" action="review-offer.php" id="serviceReviewForm">
+      <input type="hidden" name="offer_id" value="<?= (int)$pendingReviews[0]['id'] ?>">
+      <div class="review-stars" role="radiogroup" aria-label="Vlerësimi me yje">
+        <?php for ($star=5; $star>=1; $star--): ?>
+          <input type="radio" id="review-star-<?= $star ?>" name="stars" value="<?= $star ?>" required>
+          <label for="review-star-<?= $star ?>" title="<?= $star ?> yje">★</label>
+        <?php endfor; ?>
+      </div>
+      <label>Komenti (opsional)<textarea name="comment" rows="3" maxlength="1000" placeholder="Shkruaj përvojën tënde..."></textarea></label>
+      <button class="register-btn modal-submit" type="submit">Dërgo vlerësimin</button>
+    </form>
+    <form method="post" action="review-offer.php" style="margin-top:10px">
+      <input type="hidden" name="offer_id" value="<?= (int)$pendingReviews[0]['id'] ?>">
+      <input type="hidden" name="skip" value="1">
+      <button type="submit" class="outline-btn" style="width:100%">Anashkalo për momentin</button>
+    </form>
+  </div>
+</div>
+<style>
+.review-card{text-align:center}.review-card .modal-sub{color:#64748b}.review-stars{display:flex;flex-direction:row-reverse;justify-content:center;gap:7px;margin:18px 0}.review-stars input{position:absolute;opacity:0}.review-stars label{font-size:2.3rem;color:#cbd5e1;cursor:pointer;line-height:1}.review-stars label:hover,.review-stars label:hover~label,.review-stars input:checked~label{color:#e5a526}.review-card textarea{width:100%;margin:8px 0 14px;padding:12px;border:1px solid #ddd;border-radius:10px;font:inherit}
+</style>
+<?php endif; ?>
+
+
 <!-- FOOTER -->
-<footer class="footer" id="kontakti">
+<footer class="footer" id="footer">
     <div class="container footer-grid">
 
         <div class="footer-about">
@@ -523,6 +745,12 @@
 
 
 <!-- JAVASCRIPT -->
+<script>
+    window.DB_SERVICES = <?= json_encode($dbServices, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE) ?: "[]" ?>;
+    window.PROFILE = <?= json_encode($clientProfile, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE) ?: "{}" ?>;
+    window.IS_CLIENT = <?= $isClient ? "true" : "false" ?>;
+    window.IS_LOGGED_IN = <?= $isLoggedIn ? "true" : "false" ?>;
+</script>
 <script src="script.js"></script>
 
 </body>

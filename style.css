@@ -549,6 +549,7 @@ button {
 }
 
 .service-card {
+    cursor: pointer;
     position: relative;
     display: flex;
     flex-direction: column;
@@ -1707,4 +1708,153 @@ button {
     .register-heading h1 {
         font-size: 23px;
     }
+}
+
+
+/* ===== Kontakti me administratorin ===== */
+.contact-section {
+    padding: 80px 0;
+    background: #fff7ed;
+}
+
+.contact-wrap {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 48px;
+    align-items: center;
+}
+
+.contact-intro h2 {
+    margin: 8px 0 12px;
+    font-size: 2rem;
+}
+
+.contact-intro p {
+    color: #64748b;
+    line-height: 1.7;
+}
+
+.contact-box {
+    background: #fff;
+    border-radius: 20px;
+    padding: 32px;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+}
+
+.contact-box label {
+    display: block;
+    font-weight: 600;
+    color: #334155;
+}
+
+.contact-box textarea {
+    width: 100%;
+    margin-top: 8px;
+    padding: 14px 16px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    font: inherit;
+    resize: vertical;
+}
+
+.contact-counter {
+    margin: 8px 0;
+    font-size: 0.85rem;
+    color: #64748b;
+    text-align: right;
+}
+
+.contact-counter.over {
+    color: #dc2626;
+    font-weight: 700;
+}
+
+.contact-locked {
+    text-align: center;
+    padding: 16px;
+}
+
+.contact-locked > i {
+    font-size: 2rem;
+    color: #f97316;
+    margin-bottom: 12px;
+}
+
+.contact-locked p {
+    color: #64748b;
+    margin: 8px 0 20px;
+}
+
+.contact-locked-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+@media (max-width: 800px) {
+    .contact-wrap {
+        grid-template-columns: 1fr;
+        gap: 24px;
+    }
+}
+
+.contact-locked-actions a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px 28px;
+    border-radius: 12px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.contact-locked-actions .login-btn {
+    color: #f97316;
+    background: #fff;
+    border: 2px solid #f97316;
+}
+
+.contact-locked-actions .login-btn:hover {
+    background: #fff7ed;
+}
+
+
+/* Ikona vetëm për Mesazhet dhe Profilin në navigim */
+.nav-buttons .nav-icon-only,
+.nav-mobile-actions .nav-icon-only {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 36px;
+    padding: 0;
+    font-size: 21px;
+    line-height: 1;
+    color: var(--text-muted);
+    text-decoration: none;
+}
+
+.nav-buttons .nav-icon-only:hover,
+.nav-mobile-actions .nav-icon-only:hover {
+    color: var(--primary);
+}
+
+/* Kartat e kategorive më të vogla */
+.category-grid .category-card { padding: 18px; min-height: 0; }
+.category-grid .category-icon { width: 44px; height: 44px; font-size: 18px; margin-bottom: 12px; }
+.category-grid .category-card h3 { font-size: 14px; margin-bottom: 0; }
+
+/* Hije dhe më pak hapësirë bosh te kategoritë */
+.categories.section-padding { padding-top: 56px; padding-bottom: 48px; }
+.category-grid .category-card {
+    text-align: center;
+    border-color: #eef0f5;
+    box-shadow: 0 10px 28px rgba(20, 30, 50, .12);
+}
+.category-grid .category-icon { margin-left: auto; margin-right: auto; }
+.category-grid .category-card:hover,
+.category-grid .category-card:focus-visible {
+    transform: translateY(-5px);
+    box-shadow: 0 18px 38px rgba(249, 115, 22, .24);
 }
