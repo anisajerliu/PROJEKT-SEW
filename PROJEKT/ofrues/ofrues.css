@@ -1,0 +1,22 @@
+.profile-card textarea,
+.profile-card select {
+    width: 100%;
+    max-width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #edf0f4;
+    border-radius: 8px;
+    outline: none;
+    font-family: inherit;
+    font-size: 13px;
+    background: #fff;
+}
+
+.profile-card textarea:focus,
+.profile-card select:focus {
+    border-color: #f97316;
+}
+
+.profile-card textarea {
+    min-height: 120px;
+    resize: vertical;
+}
