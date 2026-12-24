@@ -295,6 +295,91 @@ button {
     border-left: 1px solid #e8ebf0;
 }
 
+.geo-locate-btn {
+    flex: 0 0 auto;
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 8px;
+    background: #fff7ed;
+    color: var(--primary);
+    cursor: pointer;
+}
+
+.geo-locate-btn:hover,
+.geo-locate-btn.active {
+    background: var(--primary);
+    color: #fff;
+}
+
+.location-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 18px;
+    padding: 13px 16px;
+    border: 1px solid #fed7aa;
+    border-radius: 12px;
+    background: #fff7ed;
+    color: #9a3412;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.location-banner[hidden] {
+    display: none;
+}
+
+.location-banner-clear {
+    margin-left: auto;
+    border: 0;
+    background: transparent;
+    color: #c2410c;
+    font: 700 13px inherit;
+    cursor: pointer;
+    text-decoration: underline;
+}
+
+.nearest-badge {
+    position: absolute;
+    z-index: 2;
+    left: 13px;
+    top: 13px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: var(--primary);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.service-card.nearest {
+    border-color: #fdba74;
+    box-shadow: 0 10px 28px rgba(249, 115, 22, 0.12);
+}
+
+.service-distance {
+    color: var(--primary-dark) !important;
+    font-weight: 700;
+}
+
+.geo-modal-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.geo-modal-actions .register-btn,
+.geo-modal-actions .login-btn {
+    border: 0;
+    cursor: pointer;
+    font: inherit;
+}
+
 .search-btn {
     background: var(--primary);
     border: none;
@@ -304,6 +389,54 @@ button {
     font-weight: 700;
     white-space: nowrap;
     transition: 0.3s;
+}
+
+.geo-ask {
+    max-width: 640px;
+    margin-top: 14px;
+    padding: 16px 18px;
+    border: 2px solid #fdba74;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 10px 30px rgba(249, 115, 22, 0.12);
+}
+
+.geo-ask[hidden] {
+    display: none;
+}
+
+.geo-ask strong {
+    display: block;
+    margin-bottom: 6px;
+    color: #9a3412;
+    font-size: 16px;
+}
+
+.geo-ask p {
+    margin: 0 0 12px;
+    color: #57534e;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.geo-ask-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.geo-ask-actions .register-btn,
+.geo-ask-actions .login-btn {
+    border: 0;
+    cursor: pointer;
+    font: inherit;
+}
+
+.geo-ask-error {
+    margin-top: 10px !important;
+    margin-bottom: 0 !important;
+    color: #b91c1c !important;
+    font-weight: 700;
 }
 
 .hero-stats {
@@ -517,6 +650,27 @@ button {
     flex-wrap: wrap;
     margin-bottom: 25px;
 }
+
+.results-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.show-all-btn {
+    border: 0;
+    border-radius: 8px;
+    padding: 9px 16px;
+    background: #f97316;
+    color: #fff;
+    font: 700 13px 'DM Sans', sans-serif;
+    cursor: pointer;
+}
+
+.show-all-btn:hover { background: #ea580c; }
+
+.show-all-btn[hidden] { display: none; }
 
 .results-count {
     font-size: 13px;

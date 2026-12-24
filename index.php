@@ -12,6 +12,7 @@ $profileUrl = $userRole === "admin" ? "admin/dashboard.php"
 
 // Shërbimet e aprovuara nga databaza (të ofruesve realë)
 require_once __DIR__ . "/config/database.php";
+require_once __DIR__ . "/config/locations.php";
 $dbServices = [];
 $pendingReviews = [];
 
@@ -39,6 +40,7 @@ try {
     $rows = $pdo->query("
         SELECT services.id, services.name, services.image, services.price,
                services.location AS service_location, services.availability, services.experience,
+               services.latitude, services.longitude,
                categories.name AS category,
                users.id AS provider_id, users.name AS provider, users.location, COALESCE(rv.avg_rating, 0) AS avg_rating
         FROM services
@@ -50,13 +52,21 @@ try {
     ")->fetchAll(PDO::FETCH_ASSOC);
 
     foreach ($rows as $row) {
+        $place = $row["service_location"] ?: ($row["location"] ?: "Kosovë");
+        $lat = isset($row["latitude"]) && $row["latitude"] !== null ? (float) $row["latitude"] : null;
+        $lng = isset($row["longitude"]) && $row["longitude"] !== null ? (float) $row["longitude"] : null;
+        if ($lat === null || $lng === null) {
+            [$lat, $lng] = gjej_geocode_location($place, (int) $row["id"]);
+        }
         $dbServices[] = [
             "id"         => 1000 + (int) $row["id"],
             "category"   => $row["category"] ?: "Të tjera",
             "title"      => $row["name"],
             "provider"   => $row["provider"],
             "providerId" => (int) $row["provider_id"],
-            "location"   => $row["service_location"] ?: ($row["location"] ?: "Kosovë"),
+            "location"   => $place,
+            "lat"        => $lat,
+            "lng"        => $lng,
             "availability" => $row["availability"] ?: "",
             "experience" => (int) ($row["experience"] ?? 0),
             "price"      => (float) ($row["price"] ?? 0),
@@ -243,6 +253,10 @@ try {
                         <i class="fa-solid fa-location-dot"></i>
                         <input type="search" id="locationInput"
                                placeholder="Qyteti ose lokacioni">
+                        <button type="button" class="geo-locate-btn" id="useMyLocationBtn"
+                                title="Përdor lokacionin tim" aria-label="Përdor lokacionin tim">
+                            <i class="fa-solid fa-crosshairs"></i>
+                        </button>
                     </div>
 
                     <button class="search-btn" type="submit" id="searchBtn">
@@ -250,6 +264,18 @@ try {
                     </button>
 
                 </form>
+
+                <div class="geo-ask" id="geoAsk" hidden>
+                    <strong>Të lejohet lokacioni?</strong>
+                    <p>Nëse e lejon, të tregojmë ku je dhe shërbimin më të afërt nga kjo faqe. Nëse jo, i sheh të gjitha rezultatet e kërkimit, si zakonisht.</p>
+                    <div class="geo-ask-actions">
+                        <button type="button" class="register-btn" id="geoAllowBtn">
+                            <i class="fa-solid fa-location-dot"></i> Lejo lokacionin
+                        </button>
+                        <button type="button" class="login-btn" id="geoDenyBtn">Jo, trego të gjitha</button>
+                    </div>
+                    <p class="geo-ask-error" id="geoAskError" hidden></p>
+                </div>
 
                 <div class="hero-stats">
                     <div>
@@ -335,13 +361,21 @@ try {
 
             <div class="service-filters" id="serviceFilters"></div>
 
+            <div class="location-banner" id="locationBanner" hidden></div>
+
             <div class="results-bar">
-                <p class="results-count" id="resultsCount"></p>
+                <div class="results-left">
+                    <p class="results-count" id="resultsCount"></p>
+                    <button type="button" class="show-all-btn" id="showAllBtn" hidden>
+                        <i class="fa-solid fa-rotate-left"></i> Shfaq të gjitha
+                    </button>
+                </div>
 
                 <label class="sort-box">
                     <span>Rendit sipas:</span>
                     <select id="sortSelect">
                         <option value="newest">Më të rejat</option>
+                        <option value="nearest">Më i afërti</option>
                         <option value="rating">Vlerësimi më i lartë</option>
                         <option value="price-asc">Çmimi: nga më i ulëti</option>
                         <option value="price-desc">Çmimi: nga më i larti</option>
@@ -750,8 +784,11 @@ try {
     window.PROFILE = <?= json_encode($clientProfile, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE) ?: "{}" ?>;
     window.IS_CLIENT = <?= $isClient ? "true" : "false" ?>;
     window.IS_LOGGED_IN = <?= $isLoggedIn ? "true" : "false" ?>;
+    window.KOSOVO_PLACES = <?= json_encode(array_map(static function ($p) {
+        return ["label" => $p["label"], "city" => $p["city"], "lat" => $p["lat"], "lng" => $p["lng"], "precise" => !empty($p["precise"])];
+    }, gjej_kosovo_places()), JSON_UNESCAPED_UNICODE) ?: "[]" ?>;
 </script>
-<script src="script.js"></script>
+<script src="script.js?v=shfaq1"></script>
 
 </body>
 </html>

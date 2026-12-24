@@ -167,14 +167,62 @@ if (menuToggle && navLinks) {
     $$("#navLinks a").forEach(link => link.addEventListener("click", () => setMenu(false)));
 }
 
+function haversineKm(lat1, lng1, lat2, lng2) {
+    const toRad = deg => deg * Math.PI / 180;
+    const dLat = toRad(lat2 - lat1);
+    const dLng = toRad(lng2 - lng1);
+    const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+    return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function cityFromCoords(lat, lng) {
+    const places = (window.KOSOVO_PLACES || []).filter(place => !place.precise);
+    let best = "Kosovë";
+    let bestDist = Infinity;
+    places.forEach(place => {
+        const distance = haversineKm(lat, lng, place.lat, place.lng);
+        if (distance < bestDist) {
+            bestDist = distance;
+            best = place.city || place.label;
+        }
+    });
+    return best;
+}
+
+function formatDistance(km) {
+    if (km == null || Number.isNaN(km)) return "";
+    if (km < 1) return `${Math.max(1, Math.round(km * 1000))} m`;
+    return `${km.toFixed(km < 10 ? 1 : 0)} km`;
+}
+
+const geoSession = {
+    get() {
+        try { return JSON.parse(sessionStorage.getItem("gjejGeo") || "null"); } catch { return null; }
+    },
+    set(value) {
+        try { sessionStorage.setItem("gjejGeo", JSON.stringify(value)); } catch { /* */ }
+    }
+};
+
+const savedGeo = geoSession.get();
+
 // Gjendja aktuale e filtrave.
 const state = {
     category: "all",
     query: "",
     location: "",
-    sort: "newest",
-    visible: CONFIG.ITEMS_PER_PAGE
+    sort: savedGeo?.status === "granted" ? "nearest" : "newest",
+    visible: CONFIG.ITEMS_PER_PAGE,
+    userGeo: savedGeo?.status === "granted" ? savedGeo : null,
+    geoStatus: savedGeo?.status || "idle"
 };
+
+const locationBanner = $("#locationBanner");
+const useMyLocationBtn = $("#useMyLocationBtn");
+let geoPromptResolver = null;
+
+if (sortSelect && state.sort === "nearest") sortSelect.value = "nearest";
+if (state.geoStatus === "granted") useMyLocationBtn?.classList.add("active");
 
 const savedFavorites = store.get("favorites", []);
 let favorites = new Set(Array.isArray(savedFavorites) ? savedFavorites.map(Number) : []);
@@ -221,6 +269,15 @@ wishlistItems?.addEventListener("click", event => {
     renderServices();
 });
 
+function withDistance(item) {
+    if (!state.userGeo || item.lat == null || item.lng == null) {
+        return Object.assign({}, item, { distanceKm: null });
+    }
+    return Object.assign({}, item, {
+        distanceKm: haversineKm(state.userGeo.lat, state.userGeo.lng, Number(item.lat), Number(item.lng))
+    });
+}
+
 function getFilteredServices() {
     const query = normalizeText(state.query.trim());
     const location = normalizeText(state.location.trim());
@@ -231,15 +288,162 @@ function getFilteredServices() {
         const matchesQuery = !query || searchableText.includes(query);
         const matchesLocation = !location || normalizeText(item.location).includes(location);
         return matchesCategory && matchesQuery && matchesLocation;
-    });
+    }).map(withDistance);
 
-    switch (state.sort) {
-        case "rating": list.sort((a, b) => b.rating - a.rating); break;
-        case "price-asc": list.sort((a, b) => a.price - b.price); break;
-        case "price-desc": list.sort((a, b) => b.price - a.price); break;
-        default: list.sort((a, b) => b.id - a.id);
+    if (state.sort === "nearest" && state.userGeo) {
+        list.sort((a, b) => {
+            if (a.distanceKm == null && b.distanceKm == null) return b.id - a.id;
+            if (a.distanceKm == null) return 1;
+            if (b.distanceKm == null) return -1;
+            return a.distanceKm - b.distanceKm;
+        });
+    } else {
+        switch (state.sort) {
+            case "rating": list.sort((a, b) => b.rating - a.rating); break;
+            case "price-asc": list.sort((a, b) => a.price - b.price); break;
+            case "price-desc": list.sort((a, b) => b.price - a.price); break;
+            default: list.sort((a, b) => b.id - a.id);
+        }
     }
     return list;
+}
+
+function updateLocationBanner(list) {
+    if (!locationBanner) return;
+    if (!state.userGeo) {
+        locationBanner.hidden = true;
+        locationBanner.innerHTML = "";
+        return;
+    }
+    const nearest = (list || []).find(item => item.distanceKm != null);
+    const city = state.userGeo.city || "vendndodhjen tënde";
+    let html = `<i class="fa-solid fa-location-crosshairs"></i> Jeni në <strong>${esc(city)}</strong>.`;
+    if (nearest) {
+        html += ` Shërbimi më i afërt: <strong>${esc(nearest.title)}</strong> (${esc(formatDistance(nearest.distanceKm))}).`;
+    }
+    html += ` <button type="button" class="location-banner-clear" id="clearGeoBtn">Hiq lokacionin</button>`;
+    locationBanner.innerHTML = html;
+    locationBanner.hidden = false;
+}
+
+function applyGrantedGeo(coords) {
+    const city = cityFromCoords(coords.lat, coords.lng);
+    state.userGeo = { lat: coords.lat, lng: coords.lng, city, status: "granted" };
+    state.geoStatus = "granted";
+    geoSession.set(state.userGeo);
+    if (locationInput && !String(locationInput.value || "").trim()) {
+        locationInput.value = city;
+        state.location = city;
+    }
+    state.sort = "nearest";
+    if (sortSelect) sortSelect.value = "nearest";
+    useMyLocationBtn?.classList.add("active");
+}
+
+function applyDeniedGeo() {
+    state.userGeo = null;
+    state.geoStatus = "idle";
+    geoSession.set(null);
+    useMyLocationBtn?.classList.remove("active");
+    if (state.sort === "nearest") {
+        state.sort = "newest";
+        if (sortSelect) sortSelect.value = "newest";
+    }
+}
+
+function clearUserGeo() {
+    state.userGeo = null;
+    state.geoStatus = "idle";
+    geoSession.set(null);
+    useMyLocationBtn?.classList.remove("active");
+    if (state.sort === "nearest") {
+        state.sort = "newest";
+        if (sortSelect) sortSelect.value = "newest";
+    }
+    applyFilters();
+}
+
+function requestBrowserGeo() {
+    return new Promise((resolve, reject) => {
+        if (!navigator.geolocation) {
+            reject(new Error("unsupported"));
+            return;
+        }
+        navigator.geolocation.getCurrentPosition(
+            position => resolve({ lat: position.coords.latitude, lng: position.coords.longitude }),
+            error => reject(error),
+            { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+        );
+    });
+}
+
+function hideGeoAsk() {
+    const box = $("#geoAsk");
+    if (box) box.hidden = true;
+}
+
+function showGeoError(message) {
+    const box = $("#geoAsk");
+    const error = $("#geoAskError");
+    if (box) box.hidden = false;
+    if (error) {
+        error.hidden = false;
+        error.textContent = message;
+    }
+}
+
+function finishGeoPrompt(allowed) {
+    const done = geoPromptResolver;
+    geoPromptResolver = null;
+    hideGeoAsk();
+    if (typeof done === "function") done(allowed);
+}
+
+function openGeoPrompt() {
+    return new Promise(resolve => {
+        geoPromptResolver = resolve;
+        const box = $("#geoAsk");
+        const error = $("#geoAskError");
+        if (error) {
+            error.hidden = true;
+            error.textContent = "";
+        }
+        if (box) {
+            box.hidden = false;
+            box.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+    });
+}
+
+function askLocationThen(onDone) {
+    const finish = typeof onDone === "function" ? onDone : () => {};
+    if (state.geoStatus === "granted" && state.userGeo) {
+        finish();
+        return;
+    }
+    if (!navigator.geolocation) {
+        applyDeniedGeo();
+        showGeoError("Ky shfletues nuk e jep lokacionin. Po tregohen të gjitha rezultatet.");
+        finish();
+        return;
+    }
+    openGeoPrompt().then(allowed => {
+        if (!allowed) {
+            applyDeniedGeo();
+            finish();
+            return;
+        }
+        requestBrowserGeo().then(coords => {
+            applyGrantedGeo(coords);
+            hideGeoAsk();
+            showToast("Lokacioni u lejua. Po tregojmë shërbimin më të afërt.");
+            finish();
+        }).catch(() => {
+            applyDeniedGeo();
+            showGeoError("Shfletuesi nuk e dha lokacionin. Lejoje Location për Chrome, pastaj shtyp përsëri Kërko. Deri atëherë po i sheh të gjitha rezultatet.");
+            applyFilters({ scroll: false });
+        });
+    });
 }
 
 function renderCategories() {
@@ -288,7 +492,7 @@ function renderFilters() {
     `).join("");
 }
 
-function serviceCardHTML(item) {
+function serviceCardHTML(item, { nearest = false } = {}) {
     const isFavorite = favorites.has(item.id);
     const ratingValue = Math.max(0, Math.min(5, Number(item.rating) || 0));
     const filledStars = Math.round(ratingValue);
@@ -299,7 +503,8 @@ function serviceCardHTML(item) {
         ? `Vlerësimi mesatar: ${ratingValue.toFixed(1)} nga 5`
         : "Ende pa vlerësime";
     return `
-        <article class="service-card" data-id="${item.id}" role="button" tabindex="0">
+        <article class="service-card${nearest ? " nearest" : ""}" data-id="${item.id}" role="button" tabindex="0">
+            ${nearest ? '<span class="nearest-badge"><i class="fa-solid fa-location-arrow"></i> Më i afërti</span>' : ""}
             <button class="favorite-btn${isFavorite ? " active" : ""}" type="button"
                 aria-pressed="${isFavorite}" aria-label="${isFavorite ? "Hiq nga të ruajturit" : "Ruaj shërbimin"}">
                 <i class="fa-${isFavorite ? "solid" : "regular"} fa-heart"></i>
@@ -309,6 +514,7 @@ function serviceCardHTML(item) {
                 <span class="service-category">${esc(item.category)}</span>
                 <h3>${esc(item.title)}</h3>
                 <div class="service-location"><i class="fa-solid fa-location-dot"></i> ${esc(item.location)}</div>
+                ${item.distanceKm != null ? `<div class="service-location service-distance"><i class="fa-solid fa-route"></i> ${esc(formatDistance(item.distanceKm))} larg jush</div>` : ""}
                 ${item.experience > 0 ? `<div class="service-location"><i class="fa-solid fa-award"></i> ${item.experience} ${item.experience === 1 ? "vit" : "vite"} përvojë</div>` : ""}
                 ${item.availability ? `<div class="service-location"><i class="fa-solid fa-clock"></i> ${esc(item.availability)}</div>` : ""}
                 <div class="service-bottom">
@@ -323,14 +529,20 @@ function renderServices() {
     if (!serviceGrid || !emptyState || !loadMoreBtn || !resultsCount) return;
     const list = getFilteredServices();
     const shown = list.slice(0, state.visible);
+    const nearestId = state.userGeo && list[0]?.distanceKm != null ? list[0].id : null;
 
-    serviceGrid.innerHTML = shown.map(serviceCardHTML).join("");
+    serviceGrid.innerHTML = shown.map(item => serviceCardHTML(item, { nearest: item.id === nearestId })).join("");
+    updateLocationBanner(list);
     reveal($$(".service-card", serviceGrid));
 
     // Nëse një fotografi nuk ngarkohet, mos e lër ikonën e gabuar të fotos.
     $$(".service-card > img", serviceGrid).forEach(img => {
         img.addEventListener("error", () => img.remove(), { once: true });
     });
+
+    // Butoni "Shfaq të gjitha" del vetëm kur ka kërkim ose filtër aktiv.
+    const showAllBtn = $("#showAllBtn");
+    if (showAllBtn) showAllBtn.hidden = !(state.query.trim() || state.location.trim() || state.category !== "all");
 
     emptyState.hidden = list.length > 0;
     serviceGrid.hidden = list.length === 0;
@@ -377,16 +589,29 @@ function resetFilters() {
     applyFilters();
 }
 
-// Kërkimi me tekst dhe qytet.
+// Kërkimi me tekst dhe qytet; pastaj pyet për lokacionin GPS.
 if (searchForm) {
     searchForm.addEventListener("submit", event => {
         event.preventDefault();
         state.query = searchInput?.value || "";
         state.location = locationInput?.value || "";
         state.category = "all";
-        applyFilters({ scroll: true });
+        askLocationThen(() => applyFilters({ scroll: true }));
     });
 }
+
+useMyLocationBtn?.addEventListener("click", () => {
+    state.query = searchInput?.value || "";
+    state.location = locationInput?.value || "";
+    askLocationThen(() => applyFilters({ scroll: true }));
+});
+
+locationBanner?.addEventListener("click", event => {
+    if (event.target.closest("#clearGeoBtn")) clearUserGeo();
+});
+
+$("#geoAllowBtn")?.addEventListener("click", () => finishGeoPrompt(true));
+$("#geoDenyBtn")?.addEventListener("click", () => finishGeoPrompt(false));
 
 // Filtrimi sipas butonave të kategorive.
 if (filterWrap) {
@@ -422,16 +647,21 @@ $$('[data-quick-search]').forEach(button => {
         state.query = button.dataset.quickSearch;
         state.location = locationInput?.value || "";
         state.category = "all";
-        applyFilters({ scroll: true });
+        askLocationThen(() => applyFilters({ scroll: true }));
     });
 });
 
 $$('[data-reset-filters]').forEach(element => element.addEventListener("click", resetFilters));
 $("#clearFilters")?.addEventListener("click", resetFilters);
+$("#showAllBtn")?.addEventListener("click", resetFilters);
 
 if (sortSelect) {
     sortSelect.addEventListener("change", () => {
         state.sort = sortSelect.value;
+        if (state.sort === "nearest" && !state.userGeo) {
+            askLocationThen(() => renderServices());
+            return;
+        }
         renderServices();
     });
 }
